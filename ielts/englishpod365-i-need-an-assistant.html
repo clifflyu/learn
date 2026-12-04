@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglishPod365 - I Need An Assistant!</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2329;
+    --muted: #8f959e;
+    --line: #e5e6eb;
+    --blue: #3370ff;
+    --green: #2ea121;
+    --yellow: #f5c542;
+    --orange: #f59e0b;
+    --quote-bg: #fafbfc;
+    --quote-line: #d0d3d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #171a20;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #2a2f37;
+      --blue: #7aa7ff;
+      --green: #5fd08a;
+      --yellow: #e0b341;
+      --orange: #fbbf24;
+      --quote-bg: #1b1f26;
+      --quote-line: #3a4049;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 860px;
+    margin: 40px auto;
+    padding: 56px 64px 64px;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .06);
+  }
+  @media (max-width: 720px) {
+    .page { margin: 0; border-radius: 0; padding: 28px 20px 40px; }
+  }
+  .doc-title {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin: .6rem 0 2.8rem;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+  .section-title {
+    margin: 3rem 0 1.5rem;
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .question { margin: 0 0 2rem; }
+  .q-en {
+    margin: 0 0 .35rem;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  .q-en .num { color: var(--blue); }
+  .q-zh {
+    margin: 0 0 .6rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.8;
+    text-indent: 2em;
+  }
+  .blank {
+    display: inline-block;
+    width: 7em;
+    height: 1.1em;
+    margin: 0 .15em;
+    vertical-align: -.15em;
+    border-bottom: 2px solid currentColor;
+    border-radius: 1px;
+  }
+  .key {
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .divider {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .answer { margin: .4rem 0 0; }
+  .answer summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--muted);
+    font-size: .88rem;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .answer summary::-webkit-details-marker { display: none; }
+  .answer summary::before {
+    content: "▸";
+    transition: transform .2s;
+  }
+  .answer[open] summary::before { transform: rotate(90deg); }
+  .answer-body {
+    margin: .5rem 0 0;
+    padding: .6rem .9rem;
+    border-left: 3px solid var(--line);
+    font-size: .95rem;
+  }
+  .answer-body p { margin: .25rem 0; }
+  .answer-body strong { color: var(--blue); }
+  .answer-body .cn { color: var(--muted); }
+  .answer-body .tag {
+    display: inline-block;
+    min-width: 3em;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  .vocab { margin: 0 0 2.2rem; }
+  .word {
+    margin: 0 0 .35rem;
+    color: var(--blue);
+    font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .pron {
+    margin: 0 0 .5rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+  .pron-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .25em;
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--blue);
+    vertical-align: baseline;
+  }
+  .pron-label::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .pron-label:hover { border-bottom-style: solid; }
+  .pron-label.playing {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+  .vocab-hint {
+    margin: -.7rem 0 1.4rem;
+    color: var(--muted);
+    font-size: .86rem;
+  }
+  .ipa { margin-left: .35rem; color: var(--text); }
+  .pos {
+    margin: .35rem 0 .55rem;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pos em { font-style: italic; }
+  .sense-cn {
+    margin: .85rem 0 .2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .sense-en {
+    margin: 0 0 .4rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+  .examples {
+    margin: 0 0 .55rem;
+    padding-left: 1.25rem;
+    color: var(--muted);
+  }
+  .examples li {
+    margin: 0 0 .35rem;
+    font-style: italic;
+    line-height: 1.7;
+  }
+  .examples li em { font-style: italic; }
+  .note {
+    margin: .15rem 0 .6rem;
+    color: var(--muted);
+    font-size: .87rem;
+    line-height: 1.7;
+  }
+  .note strong { color: var(--text); font-weight: 700; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    align-items: center;
+    margin: 0 0 .8rem;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  .dot {
+    display: inline-block;
+    width: .55rem;
+    height: .55rem;
+    margin-right: .35rem;
+    border-radius: 50%;
+    vertical-align: .05em;
+  }
+  .dot.a { background: var(--green); }
+  .dot.b { background: var(--blue); }
+  .transcript {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    background: var(--quote-bg);
+    border-left: 4px solid var(--quote-line);
+    border-radius: 0 10px 10px 0;
+  }
+  .transcript p { margin: 0 0 1rem; }
+  .transcript p:last-child { margin-bottom: 0; }
+  .en { font-weight: 700; line-height: 1.7; }
+  .en.a { color: var(--green); }
+  .en.b { color: var(--blue); }
+  .zh {
+    color: var(--muted);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.8;
+    text-indent: 2em;
+  }
+  .footer {
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+  }
+
+  .en.c { color: var(--orange); }
+  .dot.c { background: var(--orange); }
+  .pron-label.plain { border-bottom: 0; cursor: default; }
+  .pron-label.plain::before { display: none; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="doc-header">
+    <div class="doc-title">EnglishPod365 - I Need An Assistant!</div>
+    <p class="subtitle">职场沟通 · 听力精读</p>
+  </header>
+
+  <section>
+    <h1 class="section-title">重点句子</h1>
+    <article class="question">
+      <h2 class="q-en"><span class="num">1.</span> ...like I told you before, we just don’t have the <span class="blank"></span> to <span class="blank"></span> you an assistant.</h2>
+      <h3 class="q-zh">……就像我之前跟你说过的，我们实在没有<span class="key">资源</span>给你<span class="key">雇</span>一名助理。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>resources</strong> <span class="cn">资源</span></p>
+          <p><span class="tag">空 2</span><strong>hire</strong> <span class="cn">雇用</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">2.</span> I understand that, but the fact is we’re <span class="blank"></span>.</h2>
+      <h3 class="q-zh">我明白，但事实是我们<span class="key">人手不足</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>understaffed</strong> <span class="cn">人手不足的</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">3.</span> The timing is just not right. The economy is bad, and it’s too risky to <span class="blank"></span> new staff.</h2>
+      <h3 class="q-zh">时机就是不对。经济不景气，现在<span class="key">雇用</span>新员工太冒险了。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>take on</strong> <span class="cn">雇用</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">4.</span> Yeah, I guess you’re right... Here’s an idea, what if we hire an <span class="blank"></span>? She would take some of the <span class="blank"></span> off my shoulders.</h2>
+      <h3 class="q-zh">是啊，我想你说得对……我有个主意，我们雇个<span class="key">实习生</span>怎么样？她能替我分担一些<span class="key">压力</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>intern</strong> <span class="cn">实习生</span></p>
+          <p><span class="tag">空 2</span><strong>weight</strong> <span class="cn">重担；压力</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">5.</span> Yeah, you know, a <span class="blank"></span>. She could <span class="blank"></span> with some of these projects and we could <span class="blank"></span>.</h2>
+      <h3 class="q-zh">是啊，你知道，<span class="key">刚毕业的大学生</span>。她能<span class="key">帮我一把</span>处理这些项目，我们还能<span class="key">控制成本</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>recent graduate</strong> <span class="cn">应届毕业生</span></p>
+          <p><span class="tag">空 2</span><strong>give me a hand</strong> <span class="cn">帮我一把</span></p>
+          <p><span class="tag">空 3</span><strong>keep our costs down</strong> <span class="cn">控制成本</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">6.</span> That sounds <span class="blank"></span>... let me see what I can do.</h2>
+      <h3 class="q-zh">听起来<span class="key">挺合理</span>……让我看看能怎么办。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>reasonable</strong> <span class="cn">合理的</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">7.</span> Tony, I’d like to <span class="blank"></span> you to your new assistant.</h2>
+      <h3 class="q-zh">托尼，我想<span class="key">把你介绍给</span>你的新助理。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>introduce</strong> <span class="cn">介绍</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+  </section>
+
+  <section>
+    <h1 class="section-title">重点词汇</h1>
+    <p class="vocab-hint">点击带喇叭图标的 BrE / NAmE 播放发音</p>
+    <article class="vocab">
+      <h2 class="word">resource</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/r/res/resou/resource__gb_1.mp3">BrE</a> <span class="ipa">/rɪˈsɔːs/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/r/res/resou/resource__us_1_rr.mp3">NAmE</a> <span class="ipa">/ˈriːsɔːrs/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">资源；财力（常用复数 resources）</h4>
+      <p class="sense-en">a supply of something that a country, an organization or a person has and can use, especially to increase their wealth</p>
+      <ul class="examples">
+        <li><em>The school does the best it can with limited resources (= money).</em><br><em>学校在资源（资金）有限的情况下已尽力而为。</em></li>
+      </ul>
+      <h4 class="sense-cn">资源；资料</h4>
+      <p class="sense-en">something that can be used to help achieve an aim, especially a book, equipment, etc. that provides information for teachers and students</p>
+      <ul class="examples">
+        <li><em>The website is an invaluable educational resource.</em><br><em>这个网站是极其宝贵的教育资源。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">hire</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/h/hir/hire_/hire__gb_1.mp3">BrE</a> <span class="ipa">/ˈhaɪə(r)/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/h/hir/hire_/hire__us_1.mp3">NAmE</a> <span class="ipa">/ˈhaɪər/</span></div>
+      </div>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">雇用；聘用</h4>
+      <p class="sense-en">to give somebody a job</p>
+      <ul class="examples">
+        <li><em>She was hired three years ago.</em><br><em>她三年前被聘用。</em></li>
+      </ul>
+      <h4 class="sense-cn">租用；租借</h4>
+      <p class="sense-en">to pay money to borrow something for a short time</p>
+      <ul class="examples">
+        <li><em>We hired a car from a local firm.</em><br><em>我们从当地一家公司租了一辆车。</em></li>
+      </ul>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">租用；租赁</h4>
+      <p class="sense-en">the act of paying to use something for a short time</p>
+      <ul class="examples">
+        <li><em>The price includes the hire of the hall.</em><br><em>价格包含大厅的租用费。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">understaffed</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/u/und/under/understaffed__gb_1.mp3">BrE</a> <span class="ipa">/ˌʌndəˈstɑːft/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/u/und/under/understaffed__us_1.mp3">NAmE</a> <span class="ipa">/ˌʌndərˈstæft/</span></div>
+      </div>
+      <h3 class="pos"><em>adjective</em></h3>
+      <h4 class="sense-cn">人手不足的</h4>
+      <p class="sense-en">not having enough people working and therefore not able to function well</p>
+      <ul class="examples">
+        <li><em>We’re very understaffed at the moment.</em><br><em>我们目前人手非常不足。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">take on</h2>
+      <div class="pron">
+        <div><span class="pron-label plain">BrE</span> <span class="ipa">/ˌteɪk ˈɒn/</span></div>
+        <div><span class="pron-label plain">NAmE</span> <span class="ipa">/ˌteɪk ˈɑːn/</span></div>
+      </div>
+      <h3 class="pos"><em>phrasal verb</em></h3>
+      <h4 class="sense-cn">雇用；聘用</h4>
+      <p class="sense-en">to employ somebody</p>
+      <ul class="examples">
+        <li><em>She was taken on as a trainee.</em><br><em>她受雇为培训生。</em></li>
+      </ul>
+      <h4 class="sense-cn">承担；接受</h4>
+      <p class="sense-en">to decide to do something; to agree to be responsible for something/somebody</p>
+      <ul class="examples">
+        <li><em>I can't take on any extra work.</em><br><em>我不能再承担额外的工作了。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">intern</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/i/int/inter/intern__gb_2.mp3">BrE</a> <span class="ipa">/ˈɪntɜːn/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/i/int/inter/intern__us_2.mp3">NAmE</a> <span class="ipa">/ˈɪntɜːrn/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">实习生</h4>
+      <p class="sense-en">a student or new graduate who is getting practical experience in a job, sometimes without pay, for example during the summer holiday</p>
+      <ul class="examples">
+        <li><em>a summer intern at a law firm</em><br><em>律师事务所的暑期实习生。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">weight</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/w/wei/weigh/weight__gb_1.mp3">BrE</a> <span class="ipa">/weɪt/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/w/wei/weigh/weight__us_1.mp3">NAmE</a> <span class="ipa">/weɪt/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">重量；体重</h4>
+      <p class="sense-en">how heavy somebody/something is, which can be measured in, for example, kilograms or pounds</p>
+      <ul class="examples">
+        <li><em>She is trying to lose weight (= become less heavy and less fat).</em><br><em>她正在努力减肥。</em></li>
+      </ul>
+      <h4 class="sense-cn">重担；压力</h4>
+      <p class="sense-en">a great responsibility or worry</p>
+      <ul class="examples">
+        <li><em>Finally telling the truth was a great weight off my shoulders.</em><br><em>终于说出真相让我如释重负。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">graduate</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/g/gra/gradu/graduate__gb_4.mp3">BrE</a> <span class="ipa">/ˈɡrædʒuət/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/g/gra/gradu/graduate__us_1.mp3">NAmE</a> <span class="ipa">/ˈɡrædʒuət/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">毕业生；大学毕业生</h4>
+      <p class="sense-en">a person who has a university degree</p>
+      <ul class="examples">
+        <li><em>a recent graduate from Coventry University</em><br><em>一名考文垂大学的应届毕业生。</em></li>
+      </ul>
+      <h3 class="pos"><em>verb</em></h3>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/g/gra/gradu/graduate__gb_3.mp3">BrE</a> <span class="ipa">/ˈɡrædʒueɪt/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/g/gra/gradu/graduate__us_2.mp3">NAmE</a> <span class="ipa">/ˈɡrædʒueɪt/</span></div>
+      </div>
+      <h4 class="sense-cn">毕业（获得学位）</h4>
+      <p class="sense-en">to get a degree, especially your first degree, from a university or college</p>
+      <ul class="examples">
+        <li><em>She graduated from Harvard this year.</em><br><em>她今年从哈佛大学毕业。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">hand</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/h/han/hand_/hand__gb_2.mp3">BrE</a> <span class="ipa">/hænd/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/h/han/hand_/hand__us_1.mp3">NAmE</a> <span class="ipa">/hænd/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">手</h4>
+      <p class="sense-en">the part of the body at the end of the arm, including the fingers and thumb</p>
+      <ul class="examples">
+        <li><em>Ian placed a hand on her shoulder.</em><br><em>伊恩把手放在她肩上。</em></li>
+      </ul>
+      <h4 class="sense-cn">帮助；帮忙</h4>
+      <p class="sense-en">help in doing something</p>
+      <ul class="examples">
+        <li><em>Let me give you a hand with those bags (= help you to carry them).</em><br><em>让我帮你拿这些袋子吧。</em></li>
+      </ul>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">递；交给</h4>
+      <p class="sense-en">to pass or give something to somebody</p>
+      <ul class="examples">
+        <li><em>She handed the letter to me.</em><br><em>她把信递给了我。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">cost</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/cos/cost_/cost__gb_1.mp3">BrE</a> <span class="ipa">/kɒst/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/c/cos/cost_/cost__us_1.mp3">NAmE</a> <span class="ipa">/kɔːst/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">费用；花费</h4>
+      <p class="sense-en">the amount of money that you need in order to buy, make or do something</p>
+      <ul class="examples">
+        <li><em>A new computer system has been installed at a cost of £80 000.</em><br><em>安装一套新计算机系统花费了 8 万英镑。</em></li>
+      </ul>
+      <h4 class="sense-cn">成本</h4>
+      <p class="sense-en">the total amount of money that needs to be spent by a business</p>
+      <ul class="examples">
+        <li><em>The use of cheap labour helped to keep costs down.</em><br><em>使用廉价劳动力有助于降低成本。</em></li>
+      </ul>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">价钱为；花费</h4>
+      <p class="sense-en">if something costs a particular amount of money, you need to pay that amount in order to buy, make or do it</p>
+      <ul class="examples">
+        <li><em>How much did it cost?</em><br><em>这花了多少钱？</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">reasonable</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/r/rea/reaso/reasonable__gb_1.mp3">BrE</a> <span class="ipa">/ˈriːznəbl/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/r/rea/reaso/reasonable__us_2_rr.mp3">NAmE</a> <span class="ipa">/ˈriːznəbl/</span></div>
+      </div>
+      <h3 class="pos"><em>adjective</em></h3>
+      <h4 class="sense-cn">合理的；明智的</h4>
+      <p class="sense-en">fair, practical, and sensible</p>
+      <ul class="examples">
+        <li><em>It seems a perfectly reasonable request to make.</em><br><em>这似乎是一个完全合理的请求。</em></li>
+      </ul>
+      <h4 class="sense-cn">价格公道的；不算贵的</h4>
+      <p class="sense-en">not too expensive</p>
+      <ul class="examples">
+        <li><em>We sell good-quality food at reasonable prices.</em><br><em>我们以公道的价格出售优质食品。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">introduce</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/i/int/intro/introduce__gb_2.mp3">BrE</a> <span class="ipa">/ˌɪntrəˈdjuːs/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/i/int/intro/introduce__us_2.mp3">NAmE</a> <span class="ipa">/ˌɪntrəˈduːs/</span></div>
+      </div>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">介绍；引见</h4>
+      <p class="sense-en">to tell two or more people who have not met before what each other’s names are; to tell somebody what your name is</p>
+      <ul class="examples">
+        <li><em>He introduced me to a Greek girl at the party.</em><br><em>他在聚会上把我介绍给一位希腊姑娘。</em></li>
+      </ul>
+      <h4 class="sense-cn">推出；采用；引进</h4>
+      <p class="sense-en">to make something available for use, discussion, etc. for the first time</p>
+      <ul class="examples">
+        <li><em>The company has recently introduced a new warehouse management system.</em><br><em>公司最近推出了一套新的仓库管理系统。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+  </section>
+
+  <section>
+    <h1 class="section-title">听力原文</h1>
+    <p class="legend">
+      <span><span class="dot a"></span>A</span>
+      <span><span class="dot b"></span>B</span>
+      <span><span class="dot c"></span>C</span>
+    </p>
+    <blockquote class="transcript">
+      <p class="en a"><strong>A: ...like I told you before, we just don’t have the resources to hire you an assistant.</strong></p>
+      <p class="zh">……就像我之前跟你说过的，我们实在没有资源给你雇一名助理。</p>
+      <p class="en b"><strong>B: I understand that, but the fact is we’re understaffed.</strong></p>
+      <p class="zh">我明白，但事实是我们人手不足。</p>
+      <p class="en a"><strong>A: The timing is just not right. The economy is bad, and it’s too risky to take on new staff.</strong></p>
+      <p class="zh">时机就是不对。经济不景气，而且现在雇用新员工太冒险了。</p>
+      <p class="en b"><strong>B: Yeah, I guess you’re right... Here’s an idea, what if we hire an intern? She would take some of the weight off my shoulders.</strong></p>
+      <p class="zh">是啊，我想你说得对……我有个主意，我们雇个实习生怎么样？她能替我分担一些压力。</p>
+      <p class="en a"><strong>A: She?</strong></p>
+      <p class="zh">她？</p>
+      <p class="en b"><strong>B: Yeah, you know, a recent graduate. She could give me a hand with some of these projects and we could keep our costs down.</strong></p>
+      <p class="zh">是啊，你知道，刚毕业的大学生。她能帮我一把处理这些项目，我们还能控制成本。</p>
+      <p class="en a"><strong>A: That sounds reasonable... let me see what I can do.</strong></p>
+      <p class="zh">听起来挺合理……让我看看能怎么办。</p>
+      <p class="en a"><strong>A: Tony, I’d like to introduce you to your new assistant.</strong></p>
+      <p class="zh">托尼，我想把你介绍给你的新助理。</p>
+      <p class="en b"><strong>B: OK, great! Let’s meet her!</strong></p>
+      <p class="zh">好，太好了！让我们见见她！</p>
+      <p class="en c"><strong>C: Hi, I’m Adam.</strong></p>
+      <p class="zh">嗨，我是亚当。</p>
+      <p class="en b"><strong>B: Oh... hi... I’m Tony...</strong></p>
+      <p class="zh">哦……嗨……我是托尼……</p>
+    </blockquote>
+  </section>
+
+  <footer class="footer">词汇释义与例句：Oxford Learner's Dictionaries · EnglishPod365 · I Need An Assistant</footer>
+</main>
+<script>
+  (() => {
+    let audio = null;
+    let active = null;
+    document.querySelectorAll('.pron-label').forEach((label) => {
+      const url = label.getAttribute('href');
+      if (!url) return;
+      label.setAttribute('aria-label', `播放 ${label.textContent.trim()} 发音`);
+      label.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+          if (active) active.classList.remove('playing');
+          const wasActive = active === label;
+          audio = null;
+          active = null;
+          if (wasActive) return;
+        }
+        audio = new Audio(url);
+        active = label;
+        label.classList.add('playing');
+        audio.addEventListener('ended', () => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+        audio.addEventListener('error', () => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+        audio.play().catch(() => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

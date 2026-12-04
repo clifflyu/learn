@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglishPod365 - Cut In Line</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2329;
+    --muted: #8f959e;
+    --line: #e5e6eb;
+    --blue: #3370ff;
+    --green: #2ea121;
+    --yellow: #f5c542;
+    --orange: #f59e0b;
+    --quote-bg: #fafbfc;
+    --quote-line: #d0d3d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #171a20;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #2a2f37;
+      --blue: #7aa7ff;
+      --green: #5fd08a;
+      --yellow: #e0b341;
+      --orange: #fbbf24;
+      --quote-bg: #1b1f26;
+      --quote-line: #3a4049;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 860px;
+    margin: 40px auto;
+    padding: 56px 64px 64px;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .06);
+  }
+  @media (max-width: 720px) {
+    .page { margin: 0; border-radius: 0; padding: 28px 20px 40px; }
+  }
+  .doc-title {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin: .6rem 0 2.8rem;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+  .section-title {
+    margin: 3rem 0 1.5rem;
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .question { margin: 0 0 2rem; }
+  .q-en {
+    margin: 0 0 .35rem;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  .q-en .num { color: var(--blue); }
+  .q-zh {
+    margin: 0 0 .6rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.8;
+    text-indent: 2em;
+  }
+  .blank {
+    display: inline-block;
+    width: 7em;
+    height: 1.1em;
+    margin: 0 .15em;
+    vertical-align: -.15em;
+    border-bottom: 2px solid currentColor;
+    border-radius: 1px;
+  }
+  .key {
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .divider {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .answer { margin: .4rem 0 0; }
+  .answer summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--muted);
+    font-size: .88rem;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .answer summary::-webkit-details-marker { display: none; }
+  .answer summary::before {
+    content: "▸";
+    transition: transform .2s;
+  }
+  .answer[open] summary::before { transform: rotate(90deg); }
+  .answer-body {
+    margin: .5rem 0 0;
+    padding: .6rem .9rem;
+    border-left: 3px solid var(--line);
+    font-size: .95rem;
+  }
+  .answer-body p { margin: .25rem 0; }
+  .answer-body strong { color: var(--blue); }
+  .answer-body .cn { color: var(--muted); }
+  .answer-body .tag {
+    display: inline-block;
+    min-width: 3em;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  .vocab { margin: 0 0 2.2rem; }
+  .word {
+    margin: 0 0 .35rem;
+    color: var(--blue);
+    font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .pron {
+    margin: 0 0 .5rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+  .pron-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .25em;
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--blue);
+    vertical-align: baseline;
+  }
+  .pron-label::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .pron-label:hover { border-bottom-style: solid; }
+  .pron-label.playing {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+  .vocab-hint {
+    margin: -.7rem 0 1.4rem;
+    color: var(--muted);
+    font-size: .86rem;
+  }
+  .ipa { margin-left: .35rem; color: var(--text); }
+  .pos {
+    margin: .35rem 0 .55rem;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pos em { font-style: italic; }
+  .sense-cn {
+    margin: .85rem 0 .2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .sense-en {
+    margin: 0 0 .4rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+  .examples {
+    margin: 0 0 .55rem;
+    padding-left: 1.25rem;
+    color: var(--muted);
+  }
+  .examples li {
+    margin: 0 0 .35rem;
+    font-style: italic;
+    line-height: 1.7;
+  }
+  .examples li em { font-style: italic; }
+  .note {
+    margin: .15rem 0 .6rem;
+    color: var(--muted);
+    font-size: .87rem;
+    line-height: 1.7;
+  }
+  .note strong { color: var(--text); font-weight: 700; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    align-items: center;
+    margin: 0 0 .8rem;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  .dot {
+    display: inline-block;
+    width: .55rem;
+    height: .55rem;
+    margin-right: .35rem;
+    border-radius: 50%;
+    vertical-align: .05em;
+  }
+  .dot.a { background: var(--green); }
+  .dot.b { background: var(--blue); }
+  .transcript {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    background: var(--quote-bg);
+    border-left: 4px solid var(--quote-line);
+    border-radius: 0 10px 10px 0;
+  }
+  .transcript p { margin: 0 0 1rem; }
+  .transcript p:last-child { margin-bottom: 0; }
+  .en { font-weight: 700; line-height: 1.7; }
+  .en.a { color: var(--green); }
+  .en.b { color: var(--blue); }
+  .zh {
+    color: var(--muted);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.8;
+    text-indent: 2em;
+  }
+  .footer {
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+  }
+
+  .en.c { color: var(--orange); }
+  .dot.c { background: var(--orange); }
+  .pron-label.plain { border-bottom: 0; cursor: default; }
+  .pron-label.plain::before { display: none; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="doc-header">
+    <div class="doc-title">EnglishPod365 - Cut In Line</div>
+    <p class="subtitle">插队 · 听力精读</p>
+  </header>
+
+  <section>
+    <h1 class="section-title">重点句子</h1>
+    <article class="question">
+      <h2 class="q-en"><span class="num">1.</span> I can’t believe it took us two hours to get here. The <span class="blank"></span> in New York is <span class="blank"></span>.</h2>
+      <h3 class="q-zh">我真不敢相信我们花了两个小时才到这里。纽约的<span class="key">交通</span>真是差得<span class="key">难以置信</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>traffic</strong> <span class="cn">交通</span></p>
+          <p><span class="tag">空 2</span><strong>unbelievable</strong> <span class="cn">难以置信的</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">2.</span> Yeah, but just <span class="blank"></span>, <span class="blank"></span>, we’re here and we’re <span class="blank"></span>. In a few hours we’ll be in Hawaii, and you’ll be on the <span class="blank"></span>.</h2>
+      <h3 class="q-zh">是啊，但是<span class="key">放松</span>点，<span class="key">亲爱的</span>，我们已经到了，而且我们要去<span class="key">度假</span>了。再过几个小时我们就到夏威夷了，你就能上<span class="key">高尔夫球场</span>了。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>relax</strong> <span class="cn">放松</span></p>
+          <p><span class="tag">空 2</span><strong>honey</strong> <span class="cn">亲爱的</span></p>
+          <p><span class="tag">空 3</span><strong>going on vacation</strong> <span class="cn">去度假</span></p>
+          <p><span class="tag">空 4</span><strong>golf course</strong> <span class="cn">高尔夫球场</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">3.</span> Oh no! Look at that <span class="blank"></span>! It must be <span class="blank"></span>! There’s <span class="blank"></span> I’m waiting for another two hours.</h2>
+      <h3 class="q-zh">哦不！看看那<span class="key">队伍</span>！肯定有<span class="key">一英里长</span>！我<span class="key">绝不可能</span>再等两个小时。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>line</strong> <span class="cn">队伍</span></p>
+          <p><span class="tag">空 2</span><strong>a mile long</strong> <span class="cn">一英里长</span></p>
+          <p><span class="tag">空 3</span><strong>no way</strong> <span class="cn">绝不可能</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">4.</span> No, <span class="blank"></span>, I was here first, and you can’t <span class="blank"></span> like this.</h2>
+      <h3 class="q-zh">不，<span class="key">说真的</span>，我先来的，你不能这样<span class="key">插队</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>seriously</strong> <span class="cn">说真的</span></p>
+          <p><span class="tag">空 2</span><strong>cut in line</strong> <span class="cn">插队</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">5.</span> So <span class="blank"></span> me!</h2>
+      <h3 class="q-zh">那你<span class="key">告</span>我啊！</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>sue</strong> <span class="cn">起诉；控告</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+    <article class="question">
+      <h2 class="q-en"><span class="num">6.</span> Alright... <span class="blank"></span>...</h2>
+      <h3 class="q-zh">好吧……<span class="key">到此为止</span>……</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>that’s it</strong> <span class="cn">到此为止</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+  </section>
+
+  <section>
+    <h1 class="section-title">重点词汇</h1>
+    <p class="vocab-hint">点击带喇叭图标的 BrE / NAmE 播放发音</p>
+    <article class="vocab">
+      <h2 class="word">traffic</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/t/tra/traff/traffic__gb_1.mp3">BrE</a> <span class="ipa">/ˈtræfɪk/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/t/tra/traff/traffic__us_1.mp3">NAmE</a> <span class="ipa">/ˈtræfɪk/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">交通；车流</h4>
+      <p class="sense-en">the vehicles that are on a road at a particular time</p>
+      <ul class="examples">
+        <li><em>There's always a lot of traffic at this time of day.</em><br><em>每天这个时段总是有很多车。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">unbelievable</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/u/unb/unbel/unbelievable__gb_1.mp3">BrE</a> <span class="ipa">/ˌʌnbɪˈliːvəbl/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/u/unb/unbel/unbelievable__us_1.mp3">NAmE</a> <span class="ipa">/ˌʌnbɪˈliːvəbl/</span></div>
+      </div>
+      <h3 class="pos"><em>adjective</em></h3>
+      <h4 class="sense-cn">难以置信的；极好的（强调程度）</h4>
+      <p class="sense-en">used to emphasize how good, bad or extreme something is</p>
+      <ul class="examples">
+        <li><em>We had an unbelievable (= very good) time in Paris.</em><br><em>我们在巴黎度过了无比美好的时光。</em></li>
+      </ul>
+      <h4 class="sense-cn">难以相信的；不可能是真的</h4>
+      <p class="sense-en">very difficult to believe and unlikely to be true</p>
+      <ul class="examples">
+        <li><em>I found the whole story bizarre, not to say unbelievable.</em><br><em>我觉得整个故事很离奇，甚至可以说难以置信。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">relax</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/r/rel/relax/relax__gb_1.mp3">BrE</a> <span class="ipa">/rɪˈlæks/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/r/rel/relax/relax__us_1.mp3">NAmE</a> <span class="ipa">/rɪˈlæks/</span></div>
+      </div>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">放松；休息</h4>
+      <p class="sense-en">to rest while you are doing something that you enjoy, especially after work or effort</p>
+      <ul class="examples">
+        <li><em>Just relax and enjoy the movie.</em><br><em>放松点，好好欣赏电影吧。</em></li>
+      </ul>
+      <h4 class="sense-cn">（使）冷静；（使）不再担心</h4>
+      <p class="sense-en">to become or make somebody become calmer and less worried</p>
+      <ul class="examples">
+        <li><em>Relax! Everything will be OK.</em><br><em>放松！一切都会好的。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">honey</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/h/hon/honey/honey__gb_1.mp3">BrE</a> <span class="ipa">/ˈhʌni/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/h/hon/honey/honey__us_1.mp3">NAmE</a> <span class="ipa">/ˈhʌni/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">蜂蜜</h4>
+      <p class="sense-en">a sweet, sticky yellow-brown substance made by bees that is spread on bread, etc. like jam</p>
+      <ul class="examples">
+        <li><em>How do bees make honey?</em><br><em>蜜蜂是怎样酿蜜的？</em></li>
+      </ul>
+      <h4 class="sense-cn">亲爱的（称呼）</h4>
+      <p class="sense-en">a way of addressing somebody that you like or love</p>
+      <ul class="examples">
+        <li><em>Have you seen my keys, honey?</em><br><em>你看见我的钥匙了吗，亲爱的？</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">vacation</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/v/vac/vacat/vacation__gb_2.mp3">BrE</a> <span class="ipa">/veɪˈkeɪʃn/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/v/vac/vacat/vacation__us_4.mp3">NAmE</a> <span class="ipa">/veɪˈkeɪʃn/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">假期；度假</h4>
+      <p class="sense-en">a period of time spent travelling or relaxing away from home</p>
+      <ul class="examples">
+        <li><em>They're on vacation in Hawaii right now.</em><br><em>他们现在正在夏威夷度假。</em></li>
+      </ul>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">度假</h4>
+      <p class="sense-en">to spend a holiday somewhere</p>
+      <ul class="examples">
+        <li><em>They are currently vacationing in Florida.</em><br><em>他们目前正在佛罗里达度假。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">golf course</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/g/gol/golf_/golf_course_1_gb_1.mp3">BrE</a> <span class="ipa">/ˈɡɒlf kɔːs/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/g/gol/golf_/golf_course_1_us_2.mp3">NAmE</a> <span class="ipa">/ˈɡɑːlf kɔːrs/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">高尔夫球场</h4>
+      <p class="sense-en">a large area of land that is designed for playing golf on</p>
+      <ul class="examples">
+        <li><em>He set a new course record.</em><br><em>他创造了新的球场纪录。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">line</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/l/lin/line_/line__gb_1.mp3">BrE</a> <span class="ipa">/laɪn/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/l/lin/line_/line__us_1.mp3">NAmE</a> <span class="ipa">/laɪn/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">线；线条</h4>
+      <p class="sense-en">a long, thin mark on a surface</p>
+      <ul class="examples">
+        <li><em>Draw a thick black line across the page.</em><br><em>在页面上画一条粗黑线。</em></li>
+      </ul>
+      <h4 class="sense-cn">队伍；队列</h4>
+      <p class="sense-en">a queue of people</p>
+      <ul class="examples">
+        <li><em>If you want a ticket, get in line.</em><br><em>如果你想买票，就去排队。</em></li>
+      </ul>
+      <h4 class="sense-cn">电话线路</h4>
+      <p class="sense-en">a phone connection; a particular phone number</p>
+      <ul class="examples">
+        <li><em>I tried to call but the line was busy.</em><br><em>我想打电话，但线路忙。</em></li>
+      </ul>
+      <h4 class="sense-cn">一行字；歌词</h4>
+      <p class="sense-en">a row of words on a page or the empty space where they can be written; the words of a song or poem or other piece of writing</p>
+      <ul class="examples">
+        <li><em>I can only remember the first two lines of that song.</em><br><em>我只记得那首歌的前两句歌词。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">mile</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/m/mil/mile_/mile__gb_1.mp3">BrE</a> <span class="ipa">/maɪl/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/m/mil/mile_/mile__us_1.mp3">NAmE</a> <span class="ipa">/maɪl/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">英里（a mile long 一英里长，常作夸张）</h4>
+      <p class="sense-en">a unit for measuring distance equal to 1 609 metres or 1 760 yards</p>
+      <ul class="examples">
+        <li><em>The nearest bank is about half a mile down the road.</em><br><em>最近的银行沿这条路走大约半英里。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">no way</h2>
+      <div class="pron">
+        <div><span class="pron-label plain">BrE</span> <span class="ipa">/nəʊ ˈweɪ/</span></div>
+        <div><span class="pron-label plain">NAmE</span> <span class="ipa">/noʊ ˈweɪ/</span></div>
+      </div>
+      <h3 class="pos"><em>phrase</em></h3>
+      <h4 class="sense-cn">绝不可能；没门</h4>
+      <p class="sense-en">used to say that there is no possibility that you will do something or that something will happen</p>
+      <ul class="examples">
+        <li><em>There's no way we could afford that sort of money.</em><br><em>我们绝不可能负担得起那么多钱。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">seriously</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/s/ser/serio/seriously__gb_2.mp3">BrE</a> <span class="ipa">/ˈsɪəriəsli/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/s/ser/serio/seriously__us_2.mp3">NAmE</a> <span class="ipa">/ˈsɪriəsli/</span></div>
+      </div>
+      <h3 class="pos"><em>adverb</em></h3>
+      <h4 class="sense-cn">严重地；认真地</h4>
+      <p class="sense-en">in a serious way</p>
+      <ul class="examples">
+        <li><em>Smoking can seriously damage your health.</em><br><em>吸烟会严重损害健康。</em></li>
+      </ul>
+      <h4 class="sense-cn">说真的（用于转入正题）</h4>
+      <p class="sense-en">used at the beginning of a sentence to show a change from joking to being more serious</p>
+      <ul class="examples">
+        <li><em>Seriously though, it could be really dangerous.</em><br><em>不过说真的，这可能真的很危险。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">cut in</h2>
+      <div class="pron">
+        <div><span class="pron-label plain">BrE</span> <span class="ipa">/ˌkʌt ˈɪn/</span></div>
+        <div><span class="pron-label plain">NAmE</span> <span class="ipa">/ˌkʌt ˈɪn/</span></div>
+      </div>
+      <h3 class="pos"><em>phrasal verb</em></h3>
+      <h4 class="sense-cn">插队；加塞（cut in line）</h4>
+      <p class="sense-en">to go in front of other people who are waiting in a way that is rude and unfair</p>
+      <ul class="examples">
+        <li><em>He cut in ahead of me in the grocery line.</em><br><em>他在杂货店排队时插到了我前面。</em></li>
+      </ul>
+      <h4 class="sense-cn">打断（谈话）</h4>
+      <p class="sense-en">to interrupt somebody when they are speaking</p>
+      <ul class="examples">
+        <li><em>She kept cutting in on our conversation.</em><br><em>她老是打断我们的谈话。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">who says (…)?</h2>
+      <div class="pron">
+        <div><span class="pron-label plain">BrE</span> <span class="ipa">/huː ˈsez/</span></div>
+        <div><span class="pron-label plain">NAmE</span> <span class="ipa">/huː ˈsez/</span></div>
+      </div>
+      <h3 class="pos"><em>phrase</em></h3>
+      <h4 class="sense-cn">谁说……？（表示不同意；非正式也说 Says who?）</h4>
+      <p class="sense-en">used to disagree with a statement or an opinion</p>
+      <ul class="examples">
+        <li><em>Who says I can't do it?</em><br><em>谁说我不行？</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">sue</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/s/sue/sue__/sue__gb_1.mp3">BrE</a> <span class="ipa">/suː/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/s/sue/sue__/sue__us_1.mp3">NAmE</a> <span class="ipa">/suː/</span></div>
+      </div>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">起诉；控告（So sue me! 那你告我啊！表示不在乎）</h4>
+      <p class="sense-en">to make a claim against a person or an organization in court about something that they have said or done to harm you</p>
+      <ul class="examples">
+        <li><em>They threatened to sue if the work was not completed.</em><br><em>他们威胁说，如果工作没完成就起诉。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+    <article class="vocab">
+      <h2 class="word">that’s it</h2>
+      <div class="pron">
+        <div><span class="pron-label plain">BrE</span> <span class="ipa">/ðæts ˈɪt/</span></div>
+        <div><span class="pron-label plain">NAmE</span> <span class="ipa">/ðæts ˈɪt/</span></div>
+      </div>
+      <h3 class="pos"><em>phrase</em></h3>
+      <h4 class="sense-cn">到此为止；就这样了</h4>
+      <p class="sense-en">this/that is the end</p>
+      <ul class="examples">
+        <li><em>I'm afraid that's it—we've lost.</em><br><em>恐怕就这样了——我们输了。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+  </section>
+
+  <section>
+    <h1 class="section-title">听力原文</h1>
+    <p class="legend">
+      <span><span class="dot a"></span>A</span>
+      <span><span class="dot b"></span>B</span>
+      <span><span class="dot c"></span>C</span>
+    </p>
+    <blockquote class="transcript">
+      <p class="en a"><strong>A: I can’t believe it took us two hours to get here. The traffic in New York is unbelievable.</strong></p>
+      <p class="zh">我真不敢相信我们花了两个小时才到这里。纽约的交通真是差得难以置信。</p>
+      <p class="en b"><strong>B: Yeah, but just relax, honey, we’re here and we’re going on vacation. In a few hours we’ll be in Hawaii, and you’ll be on the golf course.</strong></p>
+      <p class="zh">是啊，但是放松点，亲爱的，我们已经到了，而且我们要去度假了。再过几个小时我们就到夏威夷了，你就能上高尔夫球场了。</p>
+      <p class="en a"><strong>A: Oh no! Look at that line! It must be a mile long! There’s no way I’m waiting for another two hours.</strong></p>
+      <p class="zh">哦不！看看那队伍！肯定有一英里长！我绝不可能再等两个小时。</p>
+      <p class="en b"><strong>B: Honey... don’t...</strong></p>
+      <p class="zh">亲爱的……别……</p>
+      <p class="en c"><strong>C: Hey, man, the end of the line is over there.</strong></p>
+      <p class="zh">嘿，哥们，队尾在那边。</p>
+      <p class="en a"><strong>A: Yeah...</strong></p>
+      <p class="zh">是啊……</p>
+      <p class="en c"><strong>C: No, seriously, I was here first, and you can’t cut in line like this.</strong></p>
+      <p class="zh">不，说真的，我先来的，你不能这样插队。</p>
+      <p class="en a"><strong>A: Says who?</strong></p>
+      <p class="zh">谁说的？</p>
+      <p class="en c"><strong>C: I do!</strong></p>
+      <p class="zh">我说的！</p>
+      <p class="en a"><strong>A: So sue me!</strong></p>
+      <p class="zh">那你告我啊！</p>
+      <p class="en c"><strong>C: Alright... that’s it...</strong></p>
+      <p class="zh">好吧……到此为止……</p>
+    </blockquote>
+  </section>
+
+  <footer class="footer">词汇释义与例句：Oxford Learner's Dictionaries · EnglishPod365 · Cut In Line</footer>
+</main>
+<script>
+  (() => {
+    let audio = null;
+    let active = null;
+    document.querySelectorAll('.pron-label').forEach((label) => {
+      const url = label.getAttribute('href');
+      if (!url) return;
+      label.setAttribute('aria-label', `播放 ${label.textContent.trim()} 发音`);
+      label.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+          if (active) active.classList.remove('playing');
+          const wasActive = active === label;
+          audio = null;
+          active = null;
+          if (wasActive) return;
+        }
+        audio = new Audio(url);
+        active = label;
+        label.classList.add('playing');
+        audio.addEventListener('ended', () => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+        audio.addEventListener('error', () => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+        audio.play().catch(() => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

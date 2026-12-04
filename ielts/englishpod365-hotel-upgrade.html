@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnglishPod365 - Hotel Upgrade</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2329;
+    --muted: #8f959e;
+    --line: #e5e6eb;
+    --blue: #3370ff;
+    --green: #2ea121;
+    --yellow: #f5c542;
+    --quote-bg: #fafbfc;
+    --quote-line: #d0d3d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #171a20;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --line: #2a2f37;
+      --blue: #7aa7ff;
+      --green: #5fd08a;
+      --yellow: #e0b341;
+      --quote-bg: #1b1f26;
+      --quote-line: #3a4049;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 860px;
+    margin: 40px auto;
+    padding: 56px 64px 64px;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .06);
+  }
+  @media (max-width: 720px) {
+    .page { margin: 0; border-radius: 0; padding: 28px 20px 40px; }
+  }
+  .doc-title {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .subtitle {
+    margin: .6rem 0 2.8rem;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+  .section-title {
+    margin: 3rem 0 1.5rem;
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .question { margin: 0 0 2rem; }
+  .q-en {
+    margin: 0 0 .35rem;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  .q-en .num { color: var(--blue); }
+  .q-zh {
+    margin: 0 0 .6rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.8;
+    text-indent: 2em;
+  }
+  .blank {
+    display: inline-block;
+    width: 7em;
+    height: 1.1em;
+    margin: 0 .15em;
+    vertical-align: -.15em;
+    border-bottom: 2px solid currentColor;
+    border-radius: 1px;
+  }
+  .key {
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .divider {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .answer { margin: .4rem 0 0; }
+  .answer summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--muted);
+    font-size: .88rem;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .answer summary::-webkit-details-marker { display: none; }
+  .answer summary::before {
+    content: "▸";
+    transition: transform .2s;
+  }
+  .answer[open] summary::before { transform: rotate(90deg); }
+  .answer-body {
+    margin: .5rem 0 0;
+    padding: .6rem .9rem;
+    border-left: 3px solid var(--line);
+    font-size: .95rem;
+  }
+  .answer-body p { margin: .25rem 0; }
+  .answer-body strong { color: var(--blue); }
+  .answer-body .cn { color: var(--muted); }
+  .answer-body .tag {
+    display: inline-block;
+    min-width: 3em;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  .vocab { margin: 0 0 2.2rem; }
+  .word {
+    margin: 0 0 .35rem;
+    color: var(--blue);
+    font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .pron {
+    margin: 0 0 .5rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+  .pron-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .25em;
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--blue);
+    vertical-align: baseline;
+  }
+  .pron-label::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06A7 7 0 0 1 14 18.7v2.06A9 9 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .pron-label:hover { border-bottom-style: solid; }
+  .pron-label.playing {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+  .vocab-hint {
+    margin: -.7rem 0 1.4rem;
+    color: var(--muted);
+    font-size: .86rem;
+  }
+  .ipa { margin-left: .35rem; color: var(--text); }
+  .pos {
+    margin: .35rem 0 .55rem;
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pos em { font-style: italic; }
+  .sense-cn {
+    margin: .85rem 0 .2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .sense-en {
+    margin: 0 0 .4rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+  .examples {
+    margin: 0 0 .55rem;
+    padding-left: 1.25rem;
+    color: var(--muted);
+  }
+  .examples li {
+    margin: 0 0 .35rem;
+    font-style: italic;
+    line-height: 1.7;
+  }
+  .examples li em { font-style: italic; }
+  .note {
+    margin: .15rem 0 .6rem;
+    color: var(--muted);
+    font-size: .87rem;
+    line-height: 1.7;
+  }
+  .note strong { color: var(--text); font-weight: 700; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    align-items: center;
+    margin: 0 0 .8rem;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  .dot {
+    display: inline-block;
+    width: .55rem;
+    height: .55rem;
+    margin-right: .35rem;
+    border-radius: 50%;
+    vertical-align: .05em;
+  }
+  .dot.a { background: var(--green); }
+  .dot.b { background: var(--blue); }
+  .transcript {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    background: var(--quote-bg);
+    border-left: 4px solid var(--quote-line);
+    border-radius: 0 10px 10px 0;
+  }
+  .transcript p { margin: 0 0 1rem; }
+  .transcript p:last-child { margin-bottom: 0; }
+  .en { font-weight: 700; line-height: 1.7; }
+  .en.a { color: var(--green); }
+  .en.b { color: var(--blue); }
+  .zh {
+    color: var(--muted);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.8;
+    text-indent: 2em;
+  }
+  .footer {
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="doc-header">
+    <div class="doc-title">EnglishPod365 - Hotel Upgrade</div>
+    <p class="subtitle">酒店入住 · 听力精读</p>
+  </header>
+
+  <section>
+    <h1 class="section-title">重点句子</h1>
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">1.</span> I'd like to <span class="blank"></span> please. I have a reservation <span class="blank"></span> Anthony Roberts.</h2>
+      <h3 class="q-zh">我想<span class="key">办理入住</span>。我<span class="key">用安东尼·罗伯茨的名字</span>预订了房间。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>check in</strong> <span class="cn">办理入住</span></p>
+          <p><span class="tag">空 2</span><strong>under the name</strong> <span class="cn">用……的名字</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">2.</span> Oh, Mr. Roberts we've been expecting you… and here is your <span class="blank"></span> to the <span class="blank"></span>.</h2>
+      <h3 class="q-zh">哦，罗伯茨先生，我们一直在恭候您……这是您<span class="key">总统套房</span>的<span class="key">房卡</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>keycard</strong> <span class="cn">房卡</span></p>
+          <p><span class="tag">空 2</span><strong>presidential suite</strong> <span class="cn">总统套房</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">3.</span> But there must be some mistake; my reservation was for a <span class="blank"></span>.</h2>
+      <h3 class="q-zh">一定是哪里弄错了；我预订的是<span class="key">标准间</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>standard room</strong> <span class="cn">标准间</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">4.</span> Are you sure? Let me <span class="blank"></span>.</h2>
+      <h3 class="q-zh">您确定吗？我<span class="key">核实一下</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>double check</strong> <span class="cn">核实一下</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">5.</span> Yeah… Here, this is my <span class="blank"></span>.</h2>
+      <h3 class="q-zh">是的……给，这是我的<span class="key">确认号</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">答案</span><strong>confirmation number</strong> <span class="cn">确认号</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">6.</span> You're right Mr. Roberts, there seems to be a <span class="blank"></span>, unfortunately we're <span class="blank"></span> at the moment.</h2>
+      <h3 class="q-zh">您说得对，罗伯茨先生，似乎出了<span class="key">差错</span>，很遗憾我们目前已经<span class="key">超订</span>了。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>mixup</strong> <span class="cn">差错</span></p>
+          <p><span class="tag">空 2</span><strong>overbooked</strong> <span class="cn">超订</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+
+    <article class="question">
+      <h2 class="q-en"><span class="num">7.</span> <span class="blank"></span>. We're pleased to offer you a <span class="blank"></span>.</h2>
+      <h3 class="q-zh"><span class="key">别担心</span>。我们很乐意为您提供一次<span class="key">免费升级</span>。</h3>
+      <details class="answer">
+        <summary>查看答案</summary>
+        <div class="answer-body">
+          <p><span class="tag">空 1</span><strong>Not to worry</strong> <span class="cn">别担心</span></p>
+          <p><span class="tag">空 2</span><strong>complimentary upgrade</strong> <span class="cn">免费升级</span></p>
+        </div>
+      </details>
+    </article>
+    <hr class="divider">
+  </section>
+
+  <section>
+    <h1 class="section-title">重点词汇</h1>
+    <p class="vocab-hint">点击 BrE / NAmE 播放发音</p>
+
+    <article class="vocab">
+      <h2 class="word">check in</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/che/check/check_in_1_gb_1.mp3">BrE</a> <span class="ipa">/ˈtʃek ɪn/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/c/che/check/check_in_1_us_1.mp3">NAmE</a> <span class="ipa">/ˈtʃek ɪn/</span></div>
+      </div>
+      <h3 class="pos"><em>phrasal verb</em></h3>
+      <h4 class="sense-cn">（酒店、机场等）办理入住；办理登机手续</h4>
+      <p class="sense-en">to go to a desk in a hotel, an airport, etc. and tell an official there that you have arrived</p>
+      <ul class="examples">
+        <li><em>Please check in at least an hour before departure.</em><br><em>请至少提前一小时办理登机手续。</em></li>
+        <li><em>We've checked in at the hotel.</em><br><em>我们已经办理了酒店入住。</em></li>
+      </ul>
+      <h4 class="sense-cn">托运（行李）</h4>
+      <p class="sense-en">to leave bags or cases with an official to be put on a plane or train</p>
+      <ul class="examples">
+        <li><em>We checked in our luggage and went through to the departure lounge.</em><br><em>我们托运了行李，然后去了候机室。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">key card</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/k/key/key_c/key_card_1_gb_1.mp3">BrE</a> <span class="ipa">/ˈkiː kɑːd/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/k/key/key_c/key_card_1_us_1.mp3">NAmE</a> <span class="ipa">/ˈkiː kɑːrd/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">房卡；门禁卡</h4>
+      <p class="sense-en">a special plastic card with information recorded on it that can be read by an electronic device, which can be used instead of a door key</p>
+      <p class="note">课文搭配：<strong>keycard to the presidential suite</strong> 总统套房的房卡</p>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">suite</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/s/sui/suite/suite__gb_1.mp3">BrE</a> <span class="ipa">/swiːt/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/s/sui/suite/suite__us_1.mp3">NAmE</a> <span class="ipa">/swiːt/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">套房（尤指酒店套房）</h4>
+      <p class="sense-en">a set of rooms, especially in a hotel</p>
+      <ul class="examples">
+        <li><em>a hotel/private/honeymoon suite</em><br><em>酒店套房／私人套房／蜜月套房</em></li>
+      </ul>
+      <p class="note">课文搭配：<strong>presidential suite</strong> 总统套房</p>
+      <h4 class="sense-cn">一套配套家具</h4>
+      <p class="sense-en">a set of matching pieces of furniture</p>
+      <ul class="examples">
+        <li><em>a bathroom/bedroom suite</em><br><em>一套浴室家具／卧室家具</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">standard</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/s/sta/stand/standard__gb_1.mp3">BrE</a> <span class="ipa">/ˈstændəd/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/s/sta/stand/standard__us_2.mp3">NAmE</a> <span class="ipa">/ˈstændərd/</span></div>
+      </div>
+      <h3 class="pos"><em>adjective</em></h3>
+      <h4 class="sense-cn">标准的；普通的</h4>
+      <p class="sense-en">average or normal rather than having special or unusual features</p>
+      <ul class="examples">
+        <li><em>the standard rate of tax (= paid by everyone)</em><br><em>标准税率（所有人均需缴纳）</em></li>
+      </ul>
+      <p class="note">课文搭配：<strong>standard room</strong> 标准间</p>
+      <h4 class="sense-cn">按特定标准制定的；符合行业标准的</h4>
+      <p class="sense-en">following a particular standard set, for example, by an industry</p>
+      <ul class="examples">
+        <li><em>standard sizes of clothes</em><br><em>标准服装尺码</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">double-check</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/d/dou/doubl/double_check_1_gb_1.mp3">BrE</a> <span class="ipa">/ˌdʌbl ˈtʃek/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/d/dou/doubl/double_check_1_us_1.mp3">NAmE</a> <span class="ipa">/ˌdʌbl ˈtʃek/</span></div>
+      </div>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">复核；再次仔细检查</h4>
+      <p class="sense-en">to check something for a second time or with great care</p>
+      <ul class="examples">
+        <li><em>I'll double-check the figures.</em><br><em>我会复核这些数字。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">confirmation</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/x/xco/xconf/xconfirmation__gb_1.mp3">BrE</a> <span class="ipa">/ˌkɒnfəˈmeɪʃn/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/x/xco/xconf/xconfirmation__us_1.mp3">NAmE</a> <span class="ipa">/ˌkɑːnfərˈmeɪʃn/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">确认；证实</h4>
+      <p class="sense-en">a statement, letter, etc. that shows that something is true, correct or definite</p>
+      <ul class="examples">
+        <li><em>I'm still waiting for confirmation of the test results.</em><br><em>我仍在等待检测结果的确认。</em></li>
+      </ul>
+      <p class="note">课文搭配：<strong>confirmation number</strong> 确认号</p>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">mix-up</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/m/mix/mix_u/mix_up_1_gb_1.mp3">BrE</a> <span class="ipa">/ˈmɪks ʌp/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/m/mix/mix_u/mix_up_1_us_1.mp3">NAmE</a> <span class="ipa">/ˈmɪks ʌp/</span></div>
+      </div>
+      <h3 class="pos"><em>noun</em></h3>
+      <h4 class="sense-cn">混乱；差错</h4>
+      <p class="sense-en">a situation in which things go wrong, especially because somebody has made a mistake</p>
+      <ul class="examples">
+        <li><em>There has been a mix-up over the dates.</em><br><em>日期上出了差错。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">overbook</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/o/ove/overb/overbook__gb_1.mp3">BrE</a> <span class="ipa">/ˌəʊvəˈbʊk/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/o/ove/overb/overbook__us_1.mp3">NAmE</a> <span class="ipa">/ˌəʊvərˈbʊk/</span></div>
+      </div>
+      <h3 class="pos"><em>verb</em></h3>
+      <h4 class="sense-cn">超额预订；超订</h4>
+      <p class="sense-en">to sell more tickets on a plane or reserve more rooms in a hotel than there are places available</p>
+      <ul class="examples">
+        <li><em>The flight was heavily overbooked.</em><br><em>该航班严重超售。</em></li>
+      </ul>
+      <p class="note">课文搭配：<strong>be overbooked</strong> 被超订；超订了</p>
+    </article>
+    <hr class="divider">
+
+    <article class="vocab">
+      <h2 class="word">complimentary</h2>
+      <div class="pron">
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/com/compl/complimentary__gb_1.mp3">BrE</a> <span class="ipa">/ˌkɒmplɪˈmentri/</span></div>
+        <div><a class="pron-label" href="https://www.oxfordlearnersdictionaries.com/media/english/us_pron/c/com/compl/complimentary__us_1.mp3">NAmE</a> <span class="ipa">/ˌkɑːmplɪˈmentri/</span></div>
+      </div>
+      <h3 class="pos"><em>adjective</em></h3>
+      <h4 class="sense-cn">免费赠送的</h4>
+      <p class="sense-en">given free</p>
+      <ul class="examples">
+        <li><em>complimentary tickets for the show</em><br><em>演出的赠票</em></li>
+        <li><em>The hotel offers a complimentary breakfast buffet.</em><br><em>酒店提供免费的早餐自助餐。</em></li>
+      </ul>
+      <p class="note">课文搭配：<strong>complimentary upgrade</strong> 免费升级</p>
+      <h4 class="sense-cn">赞美的；恭维的</h4>
+      <p class="sense-en">expressing approval, praise, etc.</p>
+      <ul class="examples">
+        <li><em>After one or two complimentary remarks about her hosts, she got to the main part of her speech.</em><br><em>在说了几句赞美主人的话之后，她进入了演讲的正题。</em></li>
+      </ul>
+    </article>
+    <hr class="divider">
+  </section>
+
+  <section>
+    <h1 class="section-title">听力原文</h1>
+    <p class="legend">
+      <span><span class="dot a"></span>A · 前台</span>
+      <span><span class="dot b"></span>B · 客人</span>
+    </p>
+    <blockquote class="transcript">
+      <p class="en a"><strong>A: Good afternoon. What can I do for you?</strong></p>
+      <p class="zh">下午好。有什么可以为您效劳的吗？</p>
+
+      <p class="en b"><strong>B: I'd like to check in please. I have a reservation under the name Anthony Roberts.</strong></p>
+      <p class="zh">我想办理入住。我用安东尼·罗伯茨的名字预订了房间。</p>
+
+      <p class="en a"><strong>A: All right R.O.B.E.R.T.S… Oh, Mr. Roberts we've been expecting you… and here is your keycard to the presidential suite.</strong></p>
+      <p class="zh">好的，R.O.B.E.R.T.S……哦，罗伯茨先生，我们一直在恭候您……这是您总统套房的房卡。</p>
+
+      <p class="en b"><strong>B: But there must be some mistake; my reservation was for a standard room.</strong></p>
+      <p class="zh">一定是哪里弄错了；我预订的是标准间。</p>
+
+      <p class="en a"><strong>A: Are you sure? Let me double check.</strong></p>
+      <p class="zh">您确定吗？我核实一下。</p>
+
+      <p class="en b"><strong>B: Yeah… Here, this is my confirmation number.</strong></p>
+      <p class="zh">是的……给，这是我的确认号。</p>
+
+      <p class="en a"><strong>A: You're right Mr. Roberts, there seems to be a mixup, unfortunately we're overbooked at the moment.</strong></p>
+      <p class="zh">您说得对，罗伯茨先生，似乎出了差错，很遗憾我们目前已经超订了。</p>
+
+      <p class="en b"><strong>B: So…</strong></p>
+      <p class="zh">那么……</p>
+
+      <p class="en a"><strong>A: Not to worry. We're pleased to offer you a complimentary upgrade.</strong></p>
+      <p class="zh">别担心。我们很乐意为您提供一次免费升级。</p>
+
+      <p class="en b"><strong>B: Presidential suite baby!</strong></p>
+      <p class="zh">总统套房，宝贝！</p>
+    </blockquote>
+  </section>
+
+  <footer class="footer">词汇释义与例句：Oxford Learner's Dictionaries · EnglishPod365 · Hotel Upgrade</footer>
+</main>
+<script>
+  (() => {
+    let audio = null;
+    let active = null;
+    document.querySelectorAll('.pron-label').forEach((label) => {
+      const url = label.getAttribute('href');
+      if (!url) return;
+      label.setAttribute('aria-label', `播放 ${label.textContent.trim()} 发音`);
+      label.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
+          if (active) active.classList.remove('playing');
+          const wasActive = active === label;
+          audio = null;
+          active = null;
+          if (wasActive) return;
+        }
+        audio = new Audio(url);
+        active = label;
+        label.classList.add('playing');
+        audio.addEventListener('ended', () => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+        audio.addEventListener('error', () => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+        audio.play().catch(() => {
+          label.classList.remove('playing');
+          if (active === label) { audio = null; active = null; }
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
